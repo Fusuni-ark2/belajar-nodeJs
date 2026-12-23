@@ -39,6 +39,13 @@ async function tambahProduk(produkBaru) {
         produkBaru.id = idTerbesar + 1;
         products.push(produkBaru);
 
+        // Atur ulang seluruh ID
+        products.forEach((item, index) => {
+            item.id = index + 1;
+        });
+        
+        products.sort((a, b) => a.id - b.id); 
+        
         await fs.writeFile(
             "product.json",
             JSON.stringify(products, null, 4)
@@ -63,7 +70,7 @@ async function ubahStok(id, stokBaru) {
         }
 
         product.stok = stokBaru;
-
+        
         await fs.writeFile(
             "product.json",
             JSON.stringify(products, null, 4)
@@ -106,7 +113,7 @@ async function hapusProduk(id) {
 async function jalankanProgram(pilihan) {
     if (pilihan === "tambah") {
         await tambahProduk({
-            nama: "roti bakar",
+            nama: "ayam goreng",
             harga: 15000,
             stok: 10    
         });
@@ -131,4 +138,4 @@ async function jalankanProgram(pilihan) {
 }
 
 // Pilih operasi di sini
-jalankanProgram("hapus");
+jalankanProgram("tambah");
