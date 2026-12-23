@@ -60,4 +60,38 @@ async function jalankanProgram() {
     await tampilkanProduk();
 }
 
+// UPDATE: mengubah stok produk
+async function ubahStok(id, stokBaru) {
+    try {
+        const products = await bacaProduk();
+
+        const product = products.find(
+            (item) => item.id === id
+        );
+
+        if (!product) {
+            console.log("Produk tidak ditemukan!");
+            return;
+        }
+
+        product.stok = stokBaru;
+
+        await fs.writeFile(
+            "product.json",
+            JSON.stringify(products, null, 4)
+        );
+
+        console.log("Stok berhasil diperbarui!");
+
+    } catch (error) {
+        console.log("Gagal mengubah stok:", error.message);
+    }
+}
+
+async function jalankanProgram() {
+    await ubahStok(4, 50);
+
+    await tampilkanProduk();
+}
+
 jalankanProgram();
