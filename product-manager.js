@@ -94,4 +94,40 @@ async function jalankanProgram() {
     await tampilkanProduk();
 }
 
+// DELETE: menghapus produk berdasarkan ID
+async function hapusProduk(id) {
+    try {
+        const products = await bacaProduk();
+
+        const index = products.findIndex(
+            (product) => product.id === id
+        );
+
+        if (index === -1) {
+            console.log("Produk tidak ditemukan!");
+            return;
+        }
+
+        const produkDihapus = products.splice(index, 1);
+
+        await fs.writeFile(
+            "product.json",
+            JSON.stringify(products, null, 4)
+        );
+
+        console.log(
+            `Produk ${produkDihapus[0].nama} berhasil dihapus!`
+        );
+
+    } catch (error) {
+        console.log("Gagal menghapus produk:", error.message);
+    }
+}
+
+async function jalankanProgram() {
+    await hapusProduk(3);
+
+    await tampilkanProduk();
+}
+
 jalankanProgram();
