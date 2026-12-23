@@ -4,11 +4,7 @@ const fs = require("fs").promises;
 async function bacaProduk() {
     try {
         const data = await fs.readFile("product.json", "utf8");
-
-        const products = JSON.parse(data);
-
-        return products;
-
+        return JSON.parse(data);
     } catch (error) {
         console.log("Gagal membaca produk:", error.message);
         return [];
@@ -34,7 +30,13 @@ async function tampilkanProduk() {
 async function tambahProduk(produkBaru) {
     try {
         const products = await bacaProduk();
+        // Cari ID terbesar
+        const idTerbesar = products.reduce((max, item) => {
+            return item.id > max ? item.id : max;
+        }, 0);
 
+        // Buat ID otomatis
+        produkBaru.id = idTerbesar + 1;
         products.push(produkBaru);
 
         await fs.writeFile(
@@ -43,31 +45,17 @@ async function tambahProduk(produkBaru) {
         );
 
         console.log("Produk berhasil ditambahkan!");
-
     } catch (error) {
         console.log("Gagal menambahkan produk:", error.message);
     }
 }
 
-async function jalankanProgram() {
-    await tambahProduk({
-        id: 4,
-        nama: "Kopi",
-        harga: 12000,
-        stok: 25
-    });
-
-    await tampilkanProduk();
-}
-
-// UPDATE: mengubah stok produk
+// UPDATE: mengubah stok
 async function ubahStok(id, stokBaru) {
     try {
         const products = await bacaProduk();
 
-        const product = products.find(
-            (item) => item.id === id
-        );
+        const product = products.find((item) => item.id === id);
 
         if (!product) {
             console.log("Produk tidak ditemukan!");
@@ -82,19 +70,12 @@ async function ubahStok(id, stokBaru) {
         );
 
         console.log("Stok berhasil diperbarui!");
-
     } catch (error) {
         console.log("Gagal mengubah stok:", error.message);
     }
 }
 
-async function jalankanProgram() {
-    await ubahStok(4, 50);
-
-    await tampilkanProduk();
-}
-
-// DELETE: menghapus produk berdasarkan ID
+// DELETE: menghapus produk
 async function hapusProduk(id) {
     try {
         const products = await bacaProduk();
@@ -115,19 +96,39 @@ async function hapusProduk(id) {
             JSON.stringify(products, null, 4)
         );
 
-        console.log(
-            `Produk ${produkDihapus[0].nama} berhasil dihapus!`
-        );
-
+        console.log(`Produk ${produkDihapus[0].nama} berhasil dihapus!`);
     } catch (error) {
         console.log("Gagal menghapus produk:", error.message);
     }
 }
 
-async function jalankanProgram() {
-    await hapusProduk(3);
+// Memilih operasi CRUD
+async function jalankanProgram(pilihan) {
+    if (pilihan === "tambah") {
+        await tambahProduk({
+            nama: "roti bakar",
+            harga: 15000,
+            stok: 10    
+        });
 
-    await tampilkanProduk();
+    } else if (pilihan === "update") {
+        await ubahStok(4, 50);
+
+    } else if (pilihan === "hapus") {
+        await hapusProduk(3);
+
+    } else if (pilihan === "read") {
+        await tampilkanProduk();
+
+    } else {
+        console.log("Pilihan tidak tersedia!");
+        return;
+    }
+
+    if (pilihan !== "read") {
+        await tampilkanProduk();
+    }
 }
 
-jalankanProgram();
+// Pilih operasi di sini
+jalankanProgram("hapus");
