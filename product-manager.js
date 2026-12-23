@@ -35,17 +35,15 @@ async function tambahProduk(produkBaru) {
             return item.id > max ? item.id : max;
         }, 0);
 
-        // Buat ID otomatis
-        produkBaru.id = idTerbesar + 1;
-        products.push(produkBaru);
+        const produkDenganId = {
+            id: idTerbesar + 1,
+            nama: produkBaru.nama,
+            harga: produkBaru.harga,
+            stok: produkBaru.stok
+        };
 
-        // Atur ulang seluruh ID
-        products.forEach((item, index) => {
-            item.id = index + 1;
-        });
-        
-        products.sort((a, b) => a.id - b.id); 
-        
+        products.push(produkDenganId);
+
         await fs.writeFile(
             "product.json",
             JSON.stringify(products, null, 4)
@@ -70,7 +68,7 @@ async function ubahStok(id, stokBaru) {
         }
 
         product.stok = stokBaru;
-        
+
         await fs.writeFile(
             "product.json",
             JSON.stringify(products, null, 4)
@@ -113,9 +111,9 @@ async function hapusProduk(id) {
 async function jalankanProgram(pilihan) {
     if (pilihan === "tambah") {
         await tambahProduk({
-            nama: "ayam goreng",
-            harga: 15000,
-            stok: 10    
+            nama: "Sabun Mandi",
+            harga: 5000,
+            stok: 10
         });
 
     } else if (pilihan === "update") {
