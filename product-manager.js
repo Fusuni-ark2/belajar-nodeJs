@@ -61,4 +61,3 @@ async function jalankanProgram() {
 }
 
 jalankanProgram();
-tampilkanProduk();
